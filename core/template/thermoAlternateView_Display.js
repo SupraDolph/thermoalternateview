@@ -28,7 +28,7 @@ function initialize(parametres, template) {
     }
 
     //Position des boutons mode
-    $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-switch-off, .eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-switch-on").click(function() {
+    $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-switch-off, .eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-switch-on").off('click.thermoAlternateView').on('click.thermoAlternateView', function() {
         var cmdId = $(this).find(".thermo" + template + "-mode-switch").attr("data-cmd_id");
         if (cmdId != undefined) {
             jeedom.cmd.execute({
@@ -38,7 +38,7 @@ function initialize(parametres, template) {
     });
 
     //Statistiques
-    $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-statistics").click(function() {
+    $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-statistics").off('click.thermoAlternateView').on('click.thermoAlternateView', function() {
         $('#md_modal').dialog({ title: "Statistiques" });
         $("#md_modal").load(parametres.statisticsUrl + '&ajax=1', function() {
             $("#md_modal .bs-sidebar").parent().hide();
@@ -47,7 +47,7 @@ function initialize(parametres, template) {
     });
 
     //Plus / Moins
-    $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-button").click(function() {
+    $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-button").off('click.thermoAlternateView').on('click.thermoAlternateView', function() {
         var cmdId = $(this).attr("data-cmd_id");
         var consigne = $(this).attr("data-cmd_val");
 
@@ -86,6 +86,11 @@ function initialize(parametres, template) {
     }, 50);
 }
 
+function bindCmdUpdate(parametres, handler) {
+    var eventName = 'cmd::update.thermoAlternateView' + String(parametres.uid).replace(/[^A-Za-z0-9]/g, '_');
+    $('body').off(eventName).on(eventName, handler);
+}
+
 function toggleSwitchMode(switchElement, uid, template) {
 
     //Le switch sur ON passe à OFF
@@ -115,7 +120,7 @@ function initialize_Default_Template(parametres, template) {
     }
 
     //Mise à jour des valeurs
-    $('body').on('cmd::update', function(_event, _options) {
+    bindCmdUpdate(parametres, function(_event, _options) {
         //Jeedom <4.4 _options est passé en paramètre
         //Jeedom >4.4 _event.originalEvent.detail
         if (_options === undefined) {
@@ -243,7 +248,7 @@ function initialize_Simple_Template(parametres, template) {
         }
     }
 
-    $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-back").on('click', function() {
+    $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-back").off('click.thermoAlternateView').on('click.thermoAlternateView', function() {
 
         switchConsigneTemperature($(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-mode-label-on").attr("data-mode"),
                                   $(this));
@@ -277,13 +282,8 @@ function initialize_Simple_Template(parametres, template) {
     var domElemOder = $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-consigne > span").first();
     setUpDownRef(parametres, template, domElemOder);
 
-    domElemOder.on('DOMSubtreeModified', function() {
-        setUpDownRef(parametres, template, $(this));
-    });
-
-
     //Mise à jour des valeurs
-    $('body').on('cmd::update', function(_event, _options) {
+    bindCmdUpdate(parametres, function(_event, _options) {
         //Jeedom <4.4 _options est passé en paramètre
         //Jeedom >4.4 _event.originalEvent.detail
         if (_options === undefined) {
@@ -316,6 +316,7 @@ function initialize_Simple_Template(parametres, template) {
                     var $domElement = $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-consigne > span").first();
                     //Consigne
                     $domElement.text(this.value);
+                    setUpDownRef(parametres, template, $domElement);
 
                     /*$domElement = $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-consigne-m1 > span").first();
                     //Consigne -1
@@ -411,7 +412,7 @@ function initialize_Dark_Template(parametres, template) {
     }
 
     //Mise à jour des valeurs
-    $('body').on('cmd::update', function(_event, _options) {
+    bindCmdUpdate(parametres, function(_event, _options) {
         //Jeedom <4.4 _options est passé en paramètre
         //Jeedom >4.4 _event.originalEvent.detail
         if (_options === undefined) {

@@ -1,5 +1,5 @@
 <script type="text/javascript" src="plugins/thermoAlternateView/3rparty/svg4everybody.js"></script>
-<script type="text/javascript" src="plugins/thermoAlternateView/core/template/thermoAlternateView_Display.js"></script>
+<script type="text/javascript" src="plugins/thermoAlternateView/core/template/thermoAlternateView_Display.js?v=events-1"></script>
 
 <div class="eqLogic-widget eqLogic allowResize" style="width: #width#;height: #height#;border:#border#;border-radius:#border-radius#;background-color: #background-color#;color: #color#;#style# " data-eqLogic_id="#id#" data-eqLogic_uid="#uid#" data-version="#version#">
 
@@ -86,7 +86,7 @@
 </div>
 
 <script type="text/javascript">
-    $(document).change(function(e) {
+    $(document).off('change.thermoAlternateView#id#').on('change.thermoAlternateView#id#', function(e) {
 
         if (e.target.dataset.eqlogic_uid === "#uid#") {
             initDisplay#uid#();
