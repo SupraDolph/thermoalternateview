@@ -444,7 +444,7 @@ class thermoAlternateView extends eqLogic
                 
                 //Récupération de l'évènement en court
                 $now = new DateTime();
-                $prevEventEnd = new DateTime(date('Y-m-d H:i:s', strtotime('+10 days ' . date('Y-m-d H:i:s'))));
+                $prevEventEnd = (clone $now)->modify('-1 second');
 
                 //tri par date
                 usort($events, function ($a, $b) {
@@ -482,6 +482,9 @@ class thermoAlternateView extends eqLogic
                     $prevEventHasEndCmd = $curEventHasEndCmd;
                     $prevEventEnd = $eventEnd;
                 }
+                if ($return === '') {
+                    return '';
+                }
                 $return = __('Prochaine consigne', __FILE__) . " " . thermoAlternateView::getHumanDelai($return);
 
                 if ($displayName == true)
@@ -502,15 +505,12 @@ class thermoAlternateView extends eqLogic
         $now = new DateTime();
         $dateRef = new DateTime($date);
 
-        $diffDays = (int) $dateRef->format('d') - (int) $now->format('d');
-
-        switch ($diffDays) {
-            case 0:
-                $return = __('à', __FILE__) . " " . $dateRef->format('H:i');
-                break;
-            case +1:
-                $return =  __('demain à', __FILE__) . " " . $dateRef->format('H:i');
-                break;
+        if ($dateRef->format('Y-m-d') === $now->format('Y-m-d')) {
+            $return = __('à', __FILE__) . " " . $dateRef->format('H:i');
+        } elseif ($dateRef->format('Y-m-d') === (clone $now)->modify('+1 day')->format('Y-m-d')) {
+            $return = __('demain à', __FILE__) . " " . $dateRef->format('H:i');
+        } else {
+            $return = __('le', __FILE__) . " " . $dateRef->format('d/m') . " " . __('à', __FILE__) . " " . $dateRef->format('H:i');
         }
 
         return $return;
