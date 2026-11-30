@@ -117,6 +117,9 @@ class thermoAlternateView extends eqLogic
         $thermoUnit = $this->getConfiguration('thermoUnit');
         $isVisibleEvent = $this->getConfiguration('isVisibleEvent');
         $thermostat = eqLogic::byId($idThermostat);
+        if (!is_object($thermostat)) {
+            return template_replace($replace, '<div class="eqLogic-widget eqLogic allowResize" data-eqLogic_id="#id#" data-eqLogic_uid="#uid#" style="width:#width#;min-height:60px;padding:8px">' . __('Thermostat lié introuvable', __FILE__) . '</div>');
+        }
 
         $islocked = 0;
         $mode = "";
