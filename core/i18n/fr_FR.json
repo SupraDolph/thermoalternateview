@@ -41,9 +41,11 @@
         "Couleur icône verrouillé": "Couleur icône verrouillé"
     },
     "plugins/thermoAlternateView/core/class/thermoAlternateView.class.php": {
+        "Thermostat lié introuvable": "Thermostat lié introuvable",
         "Prochaine consigne": "Prochaine consigne",
         "à": "à",
         "demain à": "demain à",
+        "le": "le",
         "Suspendu": "Suspendu",
         "Climatisation": "Climatisation",
         "Chauffage": "Chauffage",

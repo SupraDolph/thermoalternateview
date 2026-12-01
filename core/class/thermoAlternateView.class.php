@@ -117,6 +117,9 @@ class thermoAlternateView extends eqLogic
         $thermoUnit = $this->getConfiguration('thermoUnit');
         $isVisibleEvent = $this->getConfiguration('isVisibleEvent');
         $thermostat = eqLogic::byId($idThermostat);
+        if (!is_object($thermostat)) {
+            return template_replace($replace, '<div class="eqLogic-widget eqLogic allowResize" data-eqLogic_id="#id#" data-eqLogic_uid="#uid#" style="width:#width#;min-height:60px;padding:8px">' . __('Thermostat lié introuvable', __FILE__) . '</div>');
+        }
 
         $islocked = 0;
         $mode = "";
@@ -231,6 +234,9 @@ class thermoAlternateView extends eqLogic
         if ($isDisabledMode != "1") {
             foreach ($modes as $modeActionName => $modeActionId) {
                 $modeEscapeActionName = str_replace(' ', '', $modeActionName);
+                $modeNameHtml = htmlspecialchars($modeActionName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                $modeLabelHtml = htmlspecialchars(ucfirst($modeActionName), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                $modeKeyHtml = htmlspecialchars($modeEscapeActionName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
                 $modeFr = array_search($modeEscapeActionName, $modesCompatibles);
                 if ($modeFr != false) {
@@ -249,11 +255,11 @@ class thermoAlternateView extends eqLogic
                 }
 
                 if ($mode == $modeActionName) {
-                    $htmlModes = $htmlModes . '<span class="thermo-switch-on thermo-tooltip"><span class="thermo-tooltiptext">' . ucfirst($modeActionName) . '</span><svg data-mode="' . $modeEscapeActionName . '" data-mode-humanname="' . $modeActionName . '" class="thermo-mode-label thermo-mode-label-on"><use style="visibility: hidden;" xlink:href="plugins/thermoAlternateView/desktop/images/images.svg#shape-icon-' . $modeIcon . '" /></svg><svg class="thermo-mode-switch" data-cmd_id=' . $modeActionId . '><use xlink:href="plugins/thermoAlternateView/desktop/images/images.svg#shape-switch-on" /></svg></span>';
-                    $htmlModesMobile = $htmlModesMobile . '<span class="thermo-switch-on"><svg data-mode="' . $modeEscapeActionName . '" data-mode-humanname="' . $modeActionName . '" class="thermo-mode-label thermo-mode-label-on"><use xlink:href="plugins/thermoAlternateView/desktop/images/images.svg#shape-icon-' . $modeIcon . '" /></svg><svg style="display:none;" class="thermo-mode-switch" data-cmd_id=' . $modeActionId . '></svg></span>';
+                    $htmlModes = $htmlModes . '<span class="thermo-switch-on thermo-tooltip"><span class="thermo-tooltiptext">' . $modeLabelHtml . '</span><svg data-mode="' . $modeKeyHtml . '" data-mode-humanname="' . $modeNameHtml . '" class="thermo-mode-label thermo-mode-label-on"><use style="visibility: hidden;" xlink:href="plugins/thermoAlternateView/desktop/images/images.svg#shape-icon-' . $modeIcon . '" /></svg><svg class="thermo-mode-switch" data-cmd_id=' . $modeActionId . '><use xlink:href="plugins/thermoAlternateView/desktop/images/images.svg#shape-switch-on" /></svg></span>';
+                    $htmlModesMobile = $htmlModesMobile . '<span class="thermo-switch-on"><svg data-mode="' . $modeKeyHtml . '" data-mode-humanname="' . $modeNameHtml . '" class="thermo-mode-label thermo-mode-label-on"><use xlink:href="plugins/thermoAlternateView/desktop/images/images.svg#shape-icon-' . $modeIcon . '" /></svg><svg style="display:none;" class="thermo-mode-switch" data-cmd_id=' . $modeActionId . '></svg></span>';
                 } else {
-                    $htmlModes = $htmlModes . '<span class="thermo-switch-off thermo-tooltip"><span class="thermo-tooltiptext">' . ucfirst($modeActionName) . '</span><svg data-mode="' . $modeEscapeActionName . '" data-mode-humanname="' . $modeActionName . '" class="thermo-mode-label"><use style="visibility: hidden;" xlink:href="plugins/thermoAlternateView/desktop/images/images.svg#shape-icon-' . $modeIcon . '" /></svg><svg class="thermo-mode-switch" data-cmd_id=' . $modeActionId . '><use xlink:href="plugins/thermoAlternateView/desktop/images/images.svg#shape-switch-off" /></svg></span>';
-                    $htmlModesMobile = $htmlModesMobile . '<span class="thermo-switch-off"><svg data-mode="' . $modeEscapeActionName . '" data-mode-humanname="' . $modeActionName . '" class="thermo-mode-label"><use xlink:href="plugins/thermoAlternateView/desktop/images/images.svg#shape-icon-' . $modeIcon . '" /></svg><svg style="display:none;" class="thermo-mode-switch" data-cmd_id=' . $modeActionId . '></svg></span>';
+                    $htmlModes = $htmlModes . '<span class="thermo-switch-off thermo-tooltip"><span class="thermo-tooltiptext">' . $modeLabelHtml . '</span><svg data-mode="' . $modeKeyHtml . '" data-mode-humanname="' . $modeNameHtml . '" class="thermo-mode-label"><use style="visibility: hidden;" xlink:href="plugins/thermoAlternateView/desktop/images/images.svg#shape-icon-' . $modeIcon . '" /></svg><svg class="thermo-mode-switch" data-cmd_id=' . $modeActionId . '><use xlink:href="plugins/thermoAlternateView/desktop/images/images.svg#shape-switch-off" /></svg></span>';
+                    $htmlModesMobile = $htmlModesMobile . '<span class="thermo-switch-off"><svg data-mode="' . $modeKeyHtml . '" data-mode-humanname="' . $modeNameHtml . '" class="thermo-mode-label"><use xlink:href="plugins/thermoAlternateView/desktop/images/images.svg#shape-icon-' . $modeIcon . '" /></svg><svg style="display:none;" class="thermo-mode-switch" data-cmd_id=' . $modeActionId . '></svg></span>';
                 }
             }
         }
@@ -416,7 +422,7 @@ class thermoAlternateView extends eqLogic
         $replace['#consigne-histo#'] = $cmdConsigneHisto == "1" ? "history cursor" : "";
 
         $replace['#thermo-eqLogicId#'] = $idThermostat;
-        $replace['#thermo-nextOccurence#'] = $nextEvent;
+        $replace['#thermo-nextOccurence#'] = htmlspecialchars($nextEvent, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
         $parameters = $this->getDisplay('parameters');
         if (is_array($parameters)) {
@@ -444,7 +450,7 @@ class thermoAlternateView extends eqLogic
                 
                 //Récupération de l'évènement en court
                 $now = new DateTime();
-                $prevEventEnd = new DateTime(date('Y-m-d H:i:s', strtotime('+10 days ' . date('Y-m-d H:i:s'))));
+                $prevEventEnd = (clone $now)->modify('-1 second');
 
                 //tri par date
                 usort($events, function ($a, $b) {
@@ -482,6 +488,9 @@ class thermoAlternateView extends eqLogic
                     $prevEventHasEndCmd = $curEventHasEndCmd;
                     $prevEventEnd = $eventEnd;
                 }
+                if ($return === '') {
+                    return '';
+                }
                 $return = __('Prochaine consigne', __FILE__) . " " . thermoAlternateView::getHumanDelai($return);
 
                 if ($displayName == true)
@@ -502,15 +511,12 @@ class thermoAlternateView extends eqLogic
         $now = new DateTime();
         $dateRef = new DateTime($date);
 
-        $diffDays = (int) $dateRef->format('d') - (int) $now->format('d');
-
-        switch ($diffDays) {
-            case 0:
-                $return = __('à', __FILE__) . " " . $dateRef->format('H:i');
-                break;
-            case +1:
-                $return =  __('demain à', __FILE__) . " " . $dateRef->format('H:i');
-                break;
+        if ($dateRef->format('Y-m-d') === $now->format('Y-m-d')) {
+            $return = __('à', __FILE__) . " " . $dateRef->format('H:i');
+        } elseif ($dateRef->format('Y-m-d') === (clone $now)->modify('+1 day')->format('Y-m-d')) {
+            $return = __('demain à', __FILE__) . " " . $dateRef->format('H:i');
+        } else {
+            $return = __('le', __FILE__) . " " . $dateRef->format('d/m') . " " . __('à', __FILE__) . " " . $dateRef->format('H:i');
         }
 
         return $return;

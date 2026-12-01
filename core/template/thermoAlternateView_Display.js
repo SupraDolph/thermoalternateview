@@ -407,7 +407,7 @@ function initialize_Dark_Template(parametres, template) {
     //Ajout des labels sur les modes
     if (parametres.mobile !== true) {
         $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-mode-label").each(function() {
-            $(this).after("<span>" + $(this).attr("data-mode-humanname").capitalize() + "</span>");
+            $(this).after($('<span>').text($(this).attr('data-mode-humanname').capitalize()));
         });
     }
 

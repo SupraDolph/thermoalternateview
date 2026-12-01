@@ -41,9 +41,11 @@
         "Couleur icône verrouillé": "Lock icon color"
     },
     "plugins/thermoAlternateView/core/class/thermoAlternateView.class.php": {
+        "Thermostat lié introuvable": "Linked thermostat not found",
         "Prochaine consigne": "Next setpoint",
         "à": "at",
         "demain à": "tomorow at",
+        "le": "on",
         "Suspendu": "Suspended",
         "Climatisation": "Air conditioning",
         "Chauffage": "Heating",
