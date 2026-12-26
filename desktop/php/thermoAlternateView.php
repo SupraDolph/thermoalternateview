@@ -9,7 +9,7 @@ $eqLogics = eqLogic::byType($plugin->getId());
 
 <div class="row row-overflow">
 	<div class="col-xs-12 eqLogicThumbnailDisplay">
-        <span style="float:right;">v5.0</span>
+        <span style="float:right;">v5.0.1</span>
         <legend><i class="fa fa-cog"></i> {{Gestion}}</legend>
         <details style="margin:0 0 12px">
             <summary class="cursor"><strong>{{Nouveautés de la v5.0}}</strong> · {{Découvrez Halo, le nouveau visuel par défaut}}</summary>

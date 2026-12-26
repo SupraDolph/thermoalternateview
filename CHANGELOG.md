@@ -1,3 +1,11 @@
+## v5.0.1 — Halo dans les Designs Jeedom
+
+Correction d’un problème qui pouvait rendre la tuile Halo invisible dans les Designs Jeedom, notamment après un changement de visuel. Après la mise à jour, rechargez la page du Design. Vous pouvez conserver vos équipements et leurs réglages.
+
+## v5.0.1 — Halo in Jeedom Designs
+
+Fixed an issue that could hide the Halo widget in Jeedom Designs, especially after switching templates. Reload the Design page after updating. You can keep your existing widgets and settings.
+
 ## v5.0 — Halo
 
 Halo devient le visuel par défaut des nouveaux widgets ThermoAlternateView. Les widgets existants conservent leur apparence, y compris ceux créés sans sélection explicite d’un visuel.
