@@ -60,6 +60,17 @@ function addCmdToTable(_cmd) {
     jeedom.cmd.changeType($('#table_cmd tbody tr:last'), init(_cmd.subType));
 }
 
+// Les équipements créés avant le sélecteur n'ont pas toujours de clé template.
+function printEqLogic(equipment) {
+    var select = document.querySelector('.eqLogicAttr[data-l2key="template"]');
+    if (!select) return;
+    var template = (equipment.configuration || {}).template || (equipment.id ? 'default' : 'halo');
+    select.value = template;
+    if (select.value) {
+        $('#templatePreview').attr('src', 'plugins/thermoAlternateView/desktop/images/' + select.value + '.png').show();
+    }
+}
+
 $(document).ready(function () {
 
     $(".color-default").each(function () {

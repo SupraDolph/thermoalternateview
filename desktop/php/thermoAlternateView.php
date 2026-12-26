@@ -9,8 +9,13 @@ $eqLogics = eqLogic::byType($plugin->getId());
 
 <div class="row row-overflow">
 	<div class="col-xs-12 eqLogicThumbnailDisplay">
-        <span style="float:right;">v4.2</span>
+        <span style="float:right;">v5.0</span>
         <legend><i class="fa fa-cog"></i> {{Gestion}}</legend>
+        <details style="margin:0 0 12px">
+            <summary class="cursor"><strong>{{Nouveautés de la v5.0}}</strong> · {{Découvrez Halo, le nouveau visuel par défaut}}</summary>
+            <p>{{Halo adapte le cadran à la taille de la tuile sur PC et mobile. Touchez le cercle ou faites glisser la poignée pour régler la consigne.}}</p>
+            <p>{{Vos widgets conservent leur visuel. Pour essayer Halo, ouvrez un équipement, choisissez Halo dans Template puis sauvegardez. Vous pouvez revenir au visuel précédent à tout moment.}}</p>
+        </details>
         <div class="eqLogicThumbnailContainer">
             <div class="cursor eqLogicAction" data-action="add">
                 <i class="fa fa-plus-circle" style="color:#642940;"></i>
@@ -117,8 +122,8 @@ $eqLogics = eqLogic::byType($plugin->getId());
                                 <label class="col-md-6 control-label">{{Template}}</label>
                                 <div class="col-md-6">
                                     <select required class="eqLogicAttr form-control" data-l1key="configuration" data-l2key="template">
-                                        <option value="" disabled selected>{{Sélectionnez un Visuel}}</option>
-                                        <option value="default">Lightatmo (Défaut)</option>
+                                        <option value="halo" selected>{{Halo (par défaut)}}</option>
+                                        <option value="default">Lightatmo</option>
                                         <option value="darkatmo">Darkatmo</option>
                                         <option value="dark">Dark</option>
                                         <option value="simplelight">Simple Light</option>

@@ -1,0 +1,55 @@
+<link rel="stylesheet" href="plugins/thermoAlternateView/desktop/css/thermoAlternateView_halo.css?v=8">
+<div class="eqLogic-widget eqLogic allowResize" data-eqLogic_id="#id#" data-eqLogic_uid="#uid#" data-version="#version#"
+     style="width:#width#;height:#height#;border:#border#;border-radius:#border-radius#;background-color:#background-color#;color:#color#;#style#">
+  <div class="tav-halo #thermo-cover#" style="height:100%;overflow:auto" data-config="#halo#" data-equipment="#thermo-eqLogicId#"
+       data-status="#statut-id#" data-mode="#mode-id#" data-action="#thermostat-id#"
+       data-heat="#thermo-flameColor#" data-cool="#thermo-fanColor#" data-wait="#thermo-waitColor#" data-lock="#thermo-lockColor#">
+    <div class="th-head">
+      <a style="#hideEqLogicName#" href="index.php?v=d&amp;p=thermoAlternateView&amp;m=thermoAlternateView&amp;id=#id#">#name# <small class="object_name">#object_name#</small></a>
+      <a class="th-stats" style="display:#statistics-visible#" href="#statistics-url#" aria-label="#haloStats#">
+        <svg viewBox="0 0 24 24"><path d="M4 20V4m0 16h16M9 15v-4m5 4V5m5 10V8"/></svg>
+      </a>
+      <button type="button" class="th-lock" style="display:#lock-visible#" aria-label="#haloLock#">
+        <svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M12 14v3"/><path class="th-shackle" d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      </button>
+    </div>
+    <div class="th-body">
+      <div class="th-dial">
+        <svg class="th-ring" viewBox="0 0 240 206" role="slider" tabindex="0" aria-label="#haloTarget#">
+          <path class="th-track"/>
+          <path class="th-fill"/>
+          <path class="th-gap"/>
+          <circle class="th-measured" r="4"/>
+          <circle class="th-thumb" r="10"/>
+          <text x="48" y="200"></text><text x="192" y="200"></text>
+          <path class="th-hit"/>
+        </svg>
+        <span>#haloIndoor#</span>
+        <div class="th-room #temperature-histo#" data-cmd_id="#tempInterieure-id#"><b>#temperature-value#</b><sup>#thermo-unit#</sup></div>
+        <div class="th-status">
+          <svg class="th-heat" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1C13 8 4 9 4 15a8 8 0 1 0 16 0c0-4-2-7-4-9 0 3-1 4-2 5 1-4 0-7-2-10ZM12 13c0 3 3 4 3 6a3 3 0 0 1-6 0c0-2 2-3 3-6Z" fill-rule="evenodd"/></svg>
+          <svg class="th-cool" aria-hidden="true"><use href="plugins/thermoAlternateView/desktop/images/images.svg#shape-icon-fan"></use></svg>
+          <svg class="th-wait" aria-hidden="true"><use href="plugins/thermoAlternateView/desktop/images/images.svg#shape-icon-wait"></use></svg>
+          <span class="th-state" role="status"></span>
+        </div>
+        <span class="th-delta" data-reached="#haloReached#" data-up="#haloUp#" data-down="#haloDown#"></span>
+      </div>
+      <div class="th-settings">
+        <div class="th-control">
+          <button type="button" data-step="-0.5" aria-label="#haloLower#">−</button>
+          <div class="th-target #consigne-histo#" data-cmd_id="#consigne-id#" aria-live="polite">#haloTarget#<strong><b>#consigne-value#</b> #thermo-unit#</strong></div>
+          <button type="button" data-step="0.5" aria-label="#haloRaise#">+</button>
+        </div>
+        <div class="th-mode" role="group" aria-label="#haloMode#">#haloModes#</div>
+        <div class="th-metrics">
+          <span style="display:#tempExterieure-visible#" data-temperature class="#tempExterieure-histo#" data-cmd_id="#tempExterieure-id#">#haloOutdoor#<strong><b>#tempExterieure-value#</b> #thermo-unit#</strong></span>
+          <span style="display:#hygrometrie-visible#" class="#hygrometrie-histo#" data-cmd_id="#hygrometrie-id#">#haloHumidity#<strong><b>#hygrometrie-value#</b> %</strong></span>
+          <span style="display:#puissance-visible#" class="#puissance-histo#" data-cmd_id="#puissance-id#">#haloPower#<strong><b>#puissance-value#</b> %</strong></span>
+        </div>
+        <div class="th-next" style="display:#nextConsigne-visible#">#thermo-nextOccurence#</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="plugins/thermoAlternateView/core/template/thermoAlternateView_Halo.js?v=8"></script>
+<script>$(function () { thermoAlternateViewHalo('#uid#'); });</script>

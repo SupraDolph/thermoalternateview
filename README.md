@@ -2,6 +2,14 @@
 
 [![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-blue.svg)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
 
+## [v5.0 — Halo](CHANGELOG.md)
+
+Halo est le visuel par défaut des nouveaux widgets. Pour l’essayer sur un widget existant, sélectionnez **Halo** dans **Template**, puis sauvegardez. Vous pouvez revenir à votre ancien visuel à tout moment.
+
+New widgets use Halo by default. To try it on an existing widget, choose **Halo** under **Template** and save. You can switch back at any time.
+
+![Halo](desktop/images/halo.png)
+
 > [!NOTE]
 > **Project Status / Statut du projet :** Unmaintained / Non maintenu. 
 > *FR :* Je ne maintiens plus ce projet (ayant migré vers Home Assistant). Le dépôt est ouvert et public pour que la communauté Jeedom puisse continuer à l'utiliser ou le reprendre.

@@ -28,7 +28,9 @@ try {
     if (init('action') == 'getNextEventCalendar') {
         $thermostat = eqLogic::byId(init('eqLogic_id'));
 
-		ajax::success(thermoAlternateView::getNextEventCalendar($thermostat, false));
+        // Les anciens visuels n'envoient pas cette option.
+        $showEventName = init('showEventName', '0') === '1';
+        ajax::success(thermoAlternateView::getNextEventCalendar($thermostat, $showEventName));
 	}
 
 

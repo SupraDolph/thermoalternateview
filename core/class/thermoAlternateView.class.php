@@ -55,6 +55,13 @@ class thermoAlternateView extends eqLogic
 
     public function preInsert()
     {
+        // Une ancienne configuration sans visuel doit continuer à afficher Lightatmo.
+        if (!$this->getConfiguration('template')) {
+            $this->setConfiguration('template', 'halo');
+        }
+        if ($this->getConfiguration('template') === 'halo' && trim((string) $this->getConfiguration('thermoUnit')) === '') {
+            $this->setConfiguration('thermoUnit', '°C');
+        }
     }
 
     public function postInsert()
@@ -154,17 +161,25 @@ class thermoAlternateView extends eqLogic
             $cmdHygrometrieHisto = $commande->getIsHistorized();
         }
 
+        $haloButtons = '';
+        $haloNames = array();
         //Parcours chaque commande du thermostat
         foreach (cmd::byEqLogicId($idThermostat) as $commande) {
             switch ($commande->getLogicalId()) {
                 case "modeAction":
                     if ($commande->getIsVisible()) {
                         $modes[strtolower($commande->getName())] = $commande->getId();
+                        if ($template === 'halo') {
+                            $haloNames[$commande->getId()] = $commande->getName();
+                        }
                     }
                     break;
                 case "off":
                     if ($commande->getIsVisible()) {
                         $modesoff[strtolower($commande->getName())] = $commande->getId();
+                        if ($template === 'halo') {
+                            $haloNames[$commande->getId()] = $commande->getName();
+                        }
                     }
                     break;
                 case "lock":
@@ -174,10 +189,17 @@ class thermoAlternateView extends eqLogic
                     $cmdUnlockId = $commande->getId();
                     break;
                 case "lock_state":
+                    if ($template === 'halo') {
+                        $haloLockStateId = $commande->getId();
+                    }
                     $islocked = $commande->execCmd();
                     break;
                 case "thermostat":
                     $cmdThermostatId = $commande->getId();
+                    if ($template === 'halo') {
+                        $haloMin = $commande->getConfiguration('minValue');
+                        $haloMax = $commande->getConfiguration('maxValue');
+                    }
                     break;
                 case "status":
                     $cmdStatutId = $commande->getId();
@@ -254,6 +276,24 @@ class thermoAlternateView extends eqLogic
                     }
                 }
 
+                if ($template === 'halo') {
+                    // Conserver les noms configurés, même si la langue de Jeedom change.
+                    $aliases = array('Éco'=>'eco', 'éco'=>'eco', 'comfort'=>'confort', 'away'=>'absent', 'absence'=>'absent',
+                        'night'=>'nuit', 'day'=>'jour', 'vacation'=>'vacances', 'nofrost'=>'horsgel',
+                        'télétravail'=>'homework', 'cheminée'=>'chimney', 'douche'=>'shower',
+                        'serviettes'=>'towel', 'bain'=>'bath', 'arrêt'=>'off');
+                    if (isset($modesCompatibles[$modeEscapeActionName])) {
+                        $modeIcon = $modeEscapeActionName;
+                    } elseif (isset($aliases[$modeEscapeActionName])) {
+                        $modeIcon = $aliases[$modeEscapeActionName];
+                    }
+                    $label = htmlspecialchars($haloNames[$modeActionId], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                    $haloButtons .= '<button type="button" data-role="none" data-action="' . (int) $modeActionId . '" title="' . $label . '">'
+                        . '<svg aria-hidden="true"><use href="plugins/thermoAlternateView/desktop/images/images.svg#shape-icon-' . $modeIcon . '"></use></svg>'
+                        . '<span>' . $label . '</span></button>';
+                    continue;
+                }
+
                 if ($mode == $modeActionName) {
                     $htmlModes = $htmlModes . '<span class="thermo-switch-on thermo-tooltip"><span class="thermo-tooltiptext">' . $modeLabelHtml . '</span><svg data-mode="' . $modeKeyHtml . '" data-mode-humanname="' . $modeNameHtml . '" class="thermo-mode-label thermo-mode-label-on"><use style="visibility: hidden;" xlink:href="plugins/thermoAlternateView/desktop/images/images.svg#shape-icon-' . $modeIcon . '" /></svg><svg class="thermo-mode-switch" data-cmd_id=' . $modeActionId . '><use xlink:href="plugins/thermoAlternateView/desktop/images/images.svg#shape-switch-on" /></svg></span>';
                     $htmlModesMobile = $htmlModesMobile . '<span class="thermo-switch-on"><svg data-mode="' . $modeKeyHtml . '" data-mode-humanname="' . $modeNameHtml . '" class="thermo-mode-label thermo-mode-label-on"><use xlink:href="plugins/thermoAlternateView/desktop/images/images.svg#shape-icon-' . $modeIcon . '" /></svg><svg style="display:none;" class="thermo-mode-switch" data-cmd_id=' . $modeActionId . '></svg></span>';
@@ -307,32 +347,59 @@ class thermoAlternateView extends eqLogic
             $template = '';
         }
 
-        if (empty($template)) {
-            // Light/ pas de mode sélectionné
-            if ($replace['#height#'] == "auto" && $replace['#width#'] == "auto") {
-                $replace['#height#'] = "300px";
-                $replace['#width#'] = "300px";
+        // Jeedom peut fournir une largeur sans hauteur. Éviter la mesure des icônes avant chargement du CSS.
+        if ($template !== 'halo') {
+            $autoWidth = empty($replace['#width#']) || $replace['#width#'] === 'auto';
+            if (empty($replace['#height#']) || $replace['#height#'] === 'auto') {
+                $replace['#height#'] = $template === 'dark' ? '250px' : '300px';
+                if ($autoWidth) {
+                    $replace['#width#'] = $template === 'dark' ? '380px' : '300px';
+                }
             }
-        } elseif ($template === "darkatmo" || $template === "simplelight" || $template === "simpledark") {
-            //darkatmo
+        }
+
+        if ($template === 'halo') {
+            $template = '_halo';
+            if (empty($replace['#width#']) || $replace['#width#'] === 'auto') {
+                $replace['#width#'] = $version === 'mobile' ? '300px' : '320px';
+            }
+            if (empty($replace['#height#']) || $replace['#height#'] === 'auto') {
+                $replace['#height#'] = $version === 'mobile' ? '480px' : '450px';
+            }
+            $replace['#haloReached#'] = __('Cible atteinte', __FILE__);
+            $replace['#haloUp#'] = __('à gagner', __FILE__);
+            $replace['#haloDown#'] = __('à perdre', __FILE__);
+            $replace['#haloStats#'] = __('Statistiques', __FILE__);
+            $replace['#haloLock#'] = __('Verrouillage', __FILE__);
+            $replace['#haloIndoor#'] = __('Intérieur', __FILE__);
+            $replace['#haloLower#'] = __('Baisser la consigne', __FILE__);
+            $replace['#haloTarget#'] = __('Consigne', __FILE__);
+            $replace['#haloRaise#'] = __('Monter la consigne', __FILE__);
+            $replace['#haloMode#'] = __('Mode', __FILE__);
+            $replace['#haloOutdoor#'] = __('Extérieur', __FILE__);
+            $replace['#haloHumidity#'] = __('Humidité', __FILE__);
+            $replace['#haloPower#'] = __('Puissance', __FILE__);
+            $halo = array(
+                'locale' => __('Chauffage', __FILE__) === 'Heating' ? 'en' : 'fr',
+                'lockState' => isset($haloLockStateId) ? $haloLockStateId : 0,
+                'locked' => (int) $islocked, 'lock' => $cmdLockId, 'unlock' => $cmdUnlockId,
+                'min' => isset($haloMin) ? $haloMin : '', 'max' => isset($haloMax) ? $haloMax : '',
+                'status' => $statut, 'mode' => $mode,
+                'showEventName' => $isVisibleEvent == '1',
+                'heat' => __('Chauffage', __FILE__), 'cool' => __('Climatisation', __FILE__),
+                'wait' => __('Suspendu', __FILE__),
+                'labels' => array(
+                    'heat' => __('En chauffe', __FILE__), 'cool' => __('Refroidissement', __FILE__),
+                    'wait' => __('Suspendu', __FILE__), 'idle' => __('En attente', __FILE__),
+                    'off' => __('À l’arrêt', __FILE__)
+                )
+            );
+            $replace['#haloModes#'] = $haloButtons;
+            $replace['#halo#'] = htmlspecialchars(json_encode($halo), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        } elseif (!empty($template)) {
             $htmlModes = str_replace("thermo-", "thermo" . ucfirst($template) . "-", $htmlModes);
             $htmlModesMobile = str_replace("thermo-", "thermo" . ucfirst($template) . "-", $htmlModesMobile);
             $template = '_' . $template;
-
-            if ($replace['#height#'] == "auto" && $replace['#width#'] == "auto") {
-                $replace['#height#'] = "300px";
-                $replace['#width#'] = "300px";
-            }
-        } else {
-            //dark
-            $htmlModes = str_replace("thermo-", "thermo" . ucfirst($template) . "-", $htmlModes);
-            $htmlModesMobile = str_replace("thermo-", "thermo" . ucfirst($template) . "-", $htmlModesMobile);
-            $template = '_' . $template;
-
-            if ($replace['#height#'] == "auto" && $replace['#width#'] == "auto") {
-                $replace['#height#'] = "250px";
-                $replace['#width#'] = "380px";
-            }
         }
 
         //Commandes Info
