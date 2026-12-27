@@ -88,7 +88,17 @@ function initialize(parametres, template) {
 
 function bindCmdUpdate(parametres, handler) {
     var eventName = 'cmd::update.thermoAlternateView' + String(parametres.uid).replace(/[^A-Za-z0-9]/g, '_');
-    $('body').off(eventName).on(eventName, handler);
+    var co2 = $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .tav-co2");
+    $('body').off(eventName).on(eventName, function(event, options) {
+        if (co2.length) {
+            $(options || event.originalEvent.detail).each(function() {
+                if (String(this.cmd_id) !== co2.attr('data-cmd_id')) return;
+                var ppm = this.value == null || String(this.value).trim() === "" ? NaN : Number(this.value);
+                co2.find('b').text(isFinite(ppm) && ppm >= 0 ? Math.round(ppm) : '—');
+            });
+        }
+        handler.call(this, event, options);
+    });
 }
 
 function toggleSwitchMode(switchElement, uid, template) {
@@ -227,56 +237,31 @@ function initialize_Default_Template(parametres, template) {
 
 }
 
-var animTimeout = [];
-
 function initialize_Simple_Template(parametres, template) {
 
     if (!$("link[href='plugins/thermoAlternateView/desktop/css/thermoAlternateView" + (template.length > 0 ? "_" + template.toLowerCase() : "") + ".css']").length) {
         $('<link rel="stylesheet" type="text/css" href="plugins/thermoAlternateView/desktop/css/thermoAlternateView' + (template.length > 0 ? "_" + template.toLowerCase() : "") + '.css">').appendTo("head");
     }
 
-    //Affichage de la température si le thermostat est coupé
-
-
-    if ($(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-mode-label-on").attr("data-mode") === 'off') {
-        let domElem = $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-main-consigne")
-        if (!domElem.hasClass("d-none")) {
-            domElem.addClass("d-none")
-            $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-main-temperature").removeClass("d-none");
-            $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-back").css("transform", "rotateY(180deg) translateX(50%) translateY(-50%)");
-            $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-back").addClass("animation180")
-        }
+    var back = $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-back");
+    function fitRoomReading() {
+        var face = back.find('.thermo' + template + '-main-temperature');
+        var length = face.find('.thermo' + template + '-consigne > span').first().text().trim().length;
+        face.css('--tav-reading-size', Math.min(42, 138 / (length + 1)) + 'cqw');
     }
-
-    $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-back").off('click.thermoAlternateView').on('click.thermoAlternateView', function() {
-
-        switchConsigneTemperature($(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-mode-label-on").attr("data-mode"),
-                                  $(this));
-
-        if ($(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-mode-label-on").attr("data-mode") === 'off') {
-            if ($(this).hasClass("animation180")) {
-                if (animTimeout[parametres.uid] !== undefined) {
-                    clearTimeout(animTimeout[parametres.uid]);
-                }
-            } else {
-                animTimeout[parametres.uid] = setTimeout(() => {
-                    $(this).click();
-                }, 5000);
-            }
-        } else {
-            if (!$(this).hasClass("animation180")) {
-                if (animTimeout[parametres.uid] !== undefined) {
-                    clearTimeout(animTimeout[parametres.uid]);
-                }
-            } else {
-                animTimeout[parametres.uid] = setTimeout(() => {
-                    $(this).click();
-                }, 5000);
-            }
-        }
-
+    fitRoomReading();
+    var roomFirst = parametres.roomFirst || parametres.off;
+    function restoreFace() {
+        clearTimeout(back.data('tavTimer'));
+        selectConsigneTemperature(roomFirst, back);
+    }
+    restoreFace();
+    back.off('click.thermoAlternateView').on('click.thermoAlternateView', function() {
+        clearTimeout(back.data('tavTimer'));
+        var showRoom = !back.hasClass('animation180');
+        selectConsigneTemperature(showRoom, back);
+        if (showRoom !== roomFirst) back.data('tavTimer', setTimeout(restoreFace, 5000));
     });
-
 
     //Consigne supérieure et inférieure (labels)
     var domElemOder = $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-consigne > span").first();
@@ -295,6 +280,7 @@ function initialize_Simple_Template(parametres, template) {
                 case parametres.tempInterieureId:
                     var $domElement = $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-main-temperature .thermo" + template + "-consigne").children().first();
                     $domElement.text(this.value);
+                    fitRoomReading();
                     break;
 
                 case parametres.tempExterieureId:
@@ -312,6 +298,7 @@ function initialize_Simple_Template(parametres, template) {
                     $domElement.text(this.value);
                     break;
 
+                case parametres.orderId:
                 case parametres.consigneId:
                     var $domElement = $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-consigne > span").first();
                     //Consigne
@@ -334,6 +321,7 @@ function initialize_Simple_Template(parametres, template) {
 
                 case parametres.statutId:
                     switch (this.value) {
+                        case "Heating":
                         case "Chauffage":
                             $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-back").each(function() {
                                 $(this).css("border-color", parametres.flameColor);
@@ -341,6 +329,7 @@ function initialize_Simple_Template(parametres, template) {
                             });
                             break;
 
+                        case "Suspended":
                         case "Suspendu":
                             $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-back").each(function() {
                                 $(this).css("border-color", parametres.waitColor);
@@ -348,6 +337,7 @@ function initialize_Simple_Template(parametres, template) {
                             });
                             break;
 
+                        case "Air conditioning":
                         case "Climatisation":
                             $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-back").each(function() {
                                 $(this).css("border-color", parametres.fanColor);
@@ -385,9 +375,8 @@ function initialize_Simple_Template(parametres, template) {
                     var $cmdMode = $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] [data-mode=" + escapeMode + "]").nextAll(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-mode-switch");
                     toggleSwitchMode($cmdMode, parametres.uid, template);
 
-                    //Affichage de la température si le thermostat est coupé
-                    selectConsigneTemperature (escapeMode, 
-                                               $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-back"))
+                    roomFirst = parametres.roomFirst || escapeMode === 'off';
+                    restoreFace();
                     break;
             }
 
@@ -510,11 +499,11 @@ function initialize_Dark_Template(parametres, template) {
 
 }
 
-function selectConsigneTemperature (mode, back) {
+function selectConsigneTemperature(showRoom, back) {
     let consigne = back.find('[class*="-main-consigne"]');
     let temperature = back.find('[class*="-main-temperature"]');
 
-    if (mode === 'off') {
+    if (showRoom) {
         if (!consigne.hasClass("d-none")) {
             consigne.addClass("d-none")
             temperature.removeClass("d-none");
@@ -527,39 +516,6 @@ function selectConsigneTemperature (mode, back) {
             consigne.removeClass("d-none");
             back.addClass("animation180Back")
             back.removeClass("animation180")
-        }
-    }
-}
-
-function switchConsigneTemperature (mode, back) {
-    let consigne = back.find('[class*="-main-consigne"]');
-    let temperature = back.find('[class*="-main-temperature"]');
-
-    if (mode === 'off') {
-        if (!consigne.hasClass("d-none")) {
-            consigne.addClass("d-none")
-            temperature.removeClass("d-none");
-            back.addClass("animation180")
-            back.removeClass("animation180Back")
-        }
-        else {
-            temperature.addClass("d-none")
-            consigne.removeClass("d-none");
-            back.addClass("animation180Back")
-            back.removeClass("animation180")
-        }
-    } else {
-        if (!temperature.hasClass("d-none")) {
-            temperature.addClass("d-none")
-            consigne.removeClass("d-none");
-            back.addClass("animation180Back")
-            back.removeClass("animation180")
-        }
-        else {
-            consigne.addClass("d-none")
-            temperature.removeClass("d-none");
-            back.addClass("animation180")
-            back.removeClass("animation180Back")
         }
     }
 }

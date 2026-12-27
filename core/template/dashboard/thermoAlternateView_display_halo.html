@@ -1,4 +1,4 @@
-<div class="eqLogic-widget eqLogic allowResize" data-eqLogic_id="#id#" data-eqLogic_uid="#uid#" data-version="#version#"
+<div class="eqLogic-widget eqLogic allowResize" data-eqLogic_id="#id#" data-eqLogic_uid="#uid#" data-eqType="#eqType#" data-tags="#searchTags#" data-version="#version#"
      style="width:#width#;height:#height#;border:#border#;border-radius:#border-radius#;background-color:#background-color#;color:#color#;#style#">
   <div class="tav-halo #thermo-cover#" style="height:100%;overflow:auto" data-config="#halo#" data-equipment="#thermo-eqLogicId#"
        data-status="#statut-id#" data-mode="#mode-id#" data-action="#thermostat-id#"
@@ -40,7 +40,7 @@
           <button type="button" data-step="0.5" aria-label="#haloRaise#">+</button>
         </div>
         <div class="th-mode" role="group" aria-label="#haloMode#">#haloModes#</div>
-        <div class="th-metrics">
+        <div class="th-metrics">#co2#
           <span style="display:#tempExterieure-visible#" data-temperature class="#tempExterieure-histo#" data-cmd_id="#tempExterieure-id#">#haloOutdoor#<strong><b>#tempExterieure-value#</b> #thermo-unit#</strong></span>
           <span style="display:#hygrometrie-visible#" class="#hygrometrie-histo#" data-cmd_id="#hygrometrie-id#">#haloHumidity#<strong><b>#hygrometrie-value#</b> %</strong></span>
           <span style="display:#puissance-visible#" class="#puissance-histo#" data-cmd_id="#puissance-id#">#haloPower#<strong><b>#puissance-value#</b> %</strong></span>
@@ -51,5 +51,5 @@
   </div>
   <link rel="stylesheet" href="plugins/thermoAlternateView/desktop/css/thermoAlternateView_halo.css?v=8">
 </div>
-<script src="plugins/thermoAlternateView/core/template/thermoAlternateView_Halo.js?v=8"></script>
+<script src="plugins/thermoAlternateView/core/template/thermoAlternateView_Halo.js?v=5.1"></script>
 <script>$(function () { thermoAlternateViewHalo('#uid#'); });</script>

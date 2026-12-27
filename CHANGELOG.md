@@ -1,3 +1,21 @@
+## v5.1 — CO₂, température ambiante et modes sur mobile
+
+- **CO₂** — Les six visuels peuvent afficher une mesure de CO₂. Dans **Options → Sonde CO₂ (ppm)**, sélectionnez une commande numérique en ppm. Laissez le champ vide pour masquer la mesure.
+- **Simple Light et Simple Dark** — Cochez **Afficher la température ambiante en premier** pour inverser l’affichage par défaut. Un clic sur le cercle affiche l’autre valeur pendant cinq secondes. Le cercle de chauffe retrouve sa couleur lorsque les couleurs par défaut sont utilisées.
+- **Mobile** — Les modes défilent dans la tuile lorsque la place manque. Les titres longs sont tronqués. Sur Lightatmo et Darkatmo, les températures à deux décimales tiennent dans le cadran.
+- **Dashboard** — Recherchez « Thermo », « thermoAlternateView » ou un tag de l’équipement pour retrouver les six visuels. La recherche par nom fonctionne aussi sur Halo.
+
+Les réglages existants sont conservés. Sur PC, les problèmes d’affichage connus des petites tuiles Dark, Lightatmo et Darkatmo restent présents.
+
+## v5.1 — CO₂, room temperature and mobile modes
+
+- **CO₂** — All six layouts can display CO₂ readings. Under **Options → CO₂ sensor (ppm)**, select a numeric command in ppm. Leave the field empty to hide the reading.
+- **Simple Light and Simple Dark** — Enable **Show room temperature first** to change the default reading. Tap the circle to see the other value for five seconds. The heating ring now uses a visible colour with the default settings.
+- **Mobile** — Scroll through modes within the widget when space is limited. Long titles are truncated. Two-decimal temperatures fit inside the Lightatmo and Darkatmo displays.
+- **Dashboard** — Search for “Thermo”, “thermoAlternateView” or an equipment tag to find any layout. Searching by equipment name now also works on Halo.
+
+Existing settings are preserved. Known layout issues on small Dark, Lightatmo and Darkatmo desktop widgets remain.
+
 ## v5.0.1 — Halo dans les Designs Jeedom
 
 Correction d’un problème qui pouvait rendre la tuile Halo invisible dans les Designs Jeedom, notamment après un changement de visuel. Après la mise à jour, rechargez la page du Design. Vous pouvez conserver vos équipements et leurs réglages.

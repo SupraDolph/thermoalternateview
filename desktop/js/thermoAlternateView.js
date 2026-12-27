@@ -61,11 +61,17 @@ function addCmdToTable(_cmd) {
 }
 
 // Les équipements créés avant le sélecteur n'ont pas toujours de clé template.
+function tavSimpleOptions(template) {
+    var row = document.getElementById('tavSimpleOptions');
+    if (row) row.style.display = ['simplelight', 'simpledark'].indexOf(template) >= 0 ? '' : 'none';
+}
+
 function printEqLogic(equipment) {
     var select = document.querySelector('.eqLogicAttr[data-l2key="template"]');
     if (!select) return;
     var template = (equipment.configuration || {}).template || (equipment.id ? 'default' : 'halo');
     select.value = template;
+    tavSimpleOptions(template);
     if (select.value) {
         $('#templatePreview').attr('src', 'plugins/thermoAlternateView/desktop/images/' + select.value + '.png').show();
     }
@@ -95,6 +101,7 @@ $(document).ready(function () {
     });
 
     $(".eqLogicAttr[data-l2key=template]").change(function () {
+        tavSimpleOptions(this.value);
         if ($(this).value() !== null ) {
             $("#templatePreview").attr('src', "/plugins/thermoAlternateView/desktop/images/" + $(this).value() + ".png");
             $("#templatePreview").show();
@@ -103,9 +110,11 @@ $(document).ready(function () {
 
     $(".listEquipementInfo").click(function () {
         var el = $(this);
-        jeedom.cmd.getSelectModal({cmd: {type: 'info'}}, function (result) {
+        var co2 = el.data('input') === 'cmdCo2';
+        jeedom.cmd.getSelectModal({cmd: co2 ? {type: 'info', subType: 'numeric'} : {type: 'info'}}, function (result) {
           var calcul = el.closest('div').find('.eqLogicAttr[data-l1key=configuration][data-l2key=' + el.data('input') + ']');
-          calcul.atCaret('insert', result.human);
+          if (co2) calcul.val(result.human).trigger('change');
+          else calcul.atCaret('insert', result.human);
         });
       });
 });

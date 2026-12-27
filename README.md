@@ -2,7 +2,7 @@
 
 [![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-blue.svg)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
 
-## [v5.0.1 — Halo](CHANGELOG.md)
+## [v5.1 — CO₂, température ambiante et modes sur mobile](CHANGELOG.md)
 
 Halo est le visuel par défaut des nouveaux widgets. Pour l’essayer sur un widget existant, sélectionnez **Halo** dans **Template**, puis sauvegardez. Vous pouvez revenir à votre ancien visuel à tout moment.
 

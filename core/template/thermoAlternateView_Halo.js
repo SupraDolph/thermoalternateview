@@ -270,6 +270,10 @@ function initHalo(uid, root, tile) {
 
     function updateReading(field, value) {
         const reading = number(value);
+        if (field.classList.contains('tav-co2')) {
+            field.querySelector('b').textContent = Number.isFinite(reading) && reading >= 0 ? Math.round(reading) : '—';
+            return;
+        }
         if (field === room) {
             measured = reading;
             return;

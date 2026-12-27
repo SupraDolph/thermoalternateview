@@ -1,0 +1,152 @@
+/* Le titre et les mesures restent hors de la zone de défilement. */
+.eqLogic .tav-mobile > .widget-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-height: 28px;
+    line-height: 26px;
+}
+.tav-mobile > .thermo-mode,
+.tav-mobile > .thermoDarkatmo-mode {
+    top: 30px;
+    bottom: 32px;
+    left: 0;
+    width: 30%;
+    transform: none;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+}
+.tav-mobile > .thermo-mode > span:first-child,
+.tav-mobile > .thermoDarkatmo-mode > span:first-child { margin-top:auto }
+.tav-mobile > .thermo-mode > span:last-child,
+.tav-mobile > .thermoDarkatmo-mode > span:last-child { margin-bottom:auto }
+.tav-mobile > [class$="-mode-mobile"] {
+    position: absolute;
+    inset: auto 0 0;
+    margin: 0;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    overscroll-behavior-x: contain;
+}
+.tav-mobile > [class$="-mode-mobile"] > span,
+.tav-mobile > .thermo-mode > span,
+.tav-mobile > .thermoDarkatmo-mode > span {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:1 0 36px;
+    max-height:44px;
+}
+.tav-mobile > [class$="-mode-mobile"] > span { height:38px; margin:0 }
+.tav-mobile > [class*="-mode"] > span > svg[data-mode] { width:27px; height:27px }
+.tav-mobile > .thermo-back,
+.tav-mobile > .thermoDarkatmo-back { max-height:calc(100% - 66px) }
+.tav-mobile.thermoSimplelight-cover,
+.tav-mobile.thermoSimpledark-cover { container-type:size }
+@container (max-height: 296px) {
+    .tav-mobile > svg[class*="Simple"][class$="-button-plus"],
+    .tav-mobile > svg[class*="Simple"][class$="-button-moins"] {
+        left: 10%;
+        top: 34%;
+        width: 30px;
+        height: 36px;
+    }
+    .tav-mobile > svg[class*="Simple"][class$="-button-moins"] { top:64% }
+    .tav-mobile > div[class*="Simple"][class*="-back"] {
+        top:calc(50% - 6px);
+        width:min(130px,59cqw,calc(100cqh - 74px)) !important;
+        height:min(130px,59cqw,calc(100cqh - 74px)) !important;
+    }
+}
+.tav-mobile.thermo-cover-color .widget-name,
+.tav-mobile.thermoSimplelight-cover-color .widget-name { color:#444 !important }
+.tav-mobile.thermoDarkatmo-cover-color .widget-name,
+.tav-mobile.thermoSimpledark-cover-color .widget-name { color:#eee !important }
+
+/* Éviter que les icônes du pied du cadran passent dans la ligne des sondes. */
+.tav-mobile > .thermo-back,
+.tav-mobile > .thermoDarkatmo-back { container-type:size }
+.tav-mobile > .thermo-back > svg,
+.tav-mobile > .thermoDarkatmo-back > svg { position:absolute; bottom:3px; right:4%; height:12%; width:23% }
+.tav-mobile > .thermo-back > .thermo-lock-icon,
+.tav-mobile > .thermoDarkatmo-back > .thermoDarkatmo-lock-icon { right:32% }
+.tav-mobile .thermo-button-moins,
+.tav-mobile .thermoDarkatmo-button-moins { position:absolute; left:0; bottom:3px; top:auto; line-height:.5; height:12%; width:22% }
+.tav-mobile .thermo-temperature,
+.tav-mobile .thermoDarkatmo-temperature,
+.tav-mobile .thermo-consigne,
+.tav-mobile .thermoDarkatmo-consigne {
+    float:none;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    clear:both;
+    margin:0;
+    height:37%;
+    max-height:37%;
+    font-size:min(50cqw,31cqh) !important;
+}
+.tav-mobile .thermo-button-plus,
+.tav-mobile .thermoDarkatmo-button-plus { top:0; height:12%; line-height:.6; width:22% }
+
+/* La face température a plus de chiffres que la consigne. */
+.eqLogic .thermoSimplelight-back,
+.eqLogic .thermoSimpledark-back { container-type:size }
+.eqLogic .thermoSimplelight-main-temperature,
+.eqLogic .thermoSimpledark-main-temperature {
+    position:absolute;
+    inset:0;
+    text-align:center;
+}
+.eqLogic .thermoSimplelight-main-temperature > .thermoSimplelight-consigne,
+.eqLogic .thermoSimpledark-main-temperature > .thermoSimpledark-consigne {
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    font-size:32px;
+    font-size:var(--tav-reading-size,27cqw);
+    white-space:nowrap;
+}
+/* Six modes tiennent dans une tuile carrée de 249 px. */
+.tav-mobile > .thermo-mode > span,
+.tav-mobile > .thermoDarkatmo-mode > span {
+    flex-basis:30px;
+    scroll-snap-align:start;
+}
+.tav-mobile > .thermo-mode,
+.tav-mobile > .thermoDarkatmo-mode { scroll-snap-type:y proximity }
+.tav-mobile > [class$="-mode-mobile"]:empty { display:none }
+.tav-mobile .thermo-button-plus,
+.tav-mobile .thermo-button-moins,
+.tav-mobile .thermoDarkatmo-button-plus,
+.tav-mobile .thermoDarkatmo-button-moins { font-size:min(32px,20cqh) }
+.tav-mobile.thermoDark-cover { container-type:size }
+@container (max-height: 225px) {
+    .tav-mobile > .thermoDark-back-mobile {
+        display:flex;
+        flex-direction:column;
+        justify-content:center;
+        top:calc(50% + 13px);
+        height:calc(100% - 110px);
+    }
+    .tav-mobile .thermoDark-back-mobile > div { justify-content:center; height:30% }
+    .tav-mobile .thermoDark-back-mobile .thermoDark-consigne-mobile {
+        font-size:min(42px,18cqh);
+        line-height:1;
+        height:40%;
+        align-items:center;
+    }
+    .tav-mobile .thermoDark-back-mobile svg { height:100% }
+    .tav-mobile > .thermoDark-right-side { top:45%; left:auto !important; right:6px; width:24px }
+    .tav-mobile .thermoDark-right-side svg { margin:2px; height:24px }
+    .tav-mobile .thermoDark-top-side-right-mobile { top:0; font-size:26px }
+    .tav-mobile .thermoSimplelight-main-consigne > .thermoSimplelight-consigne,
+    .tav-mobile .thermoSimpledark-main-consigne > .thermoSimpledark-consigne { font-size:min(60px,44cqw) }
+}

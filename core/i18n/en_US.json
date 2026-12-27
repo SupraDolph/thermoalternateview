@@ -1,5 +1,9 @@
 {
     "plugins/thermoAlternateView/desktop/php/thermoAlternateView.php": {
+        "Sonde CO₂ (ppm)": "CO₂ sensor (ppm)",
+        "Facultatif, laisser vide pour masquer": "Optional, leave blank to hide",
+        "Choisir une commande numérique": "Select a numeric command",
+        "Afficher la température ambiante en premier": "Show room temperature first",
         "Ajouter un thermoAlternateView": "Add a thermoAlternateView",
         "Rechercher": "Search",
         "Mes thermoAlternateView": "My thermoAlternateView",

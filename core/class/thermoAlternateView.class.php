@@ -104,6 +104,12 @@ class thermoAlternateView extends eqLogic
 
         $idThermostat = $this->getConfiguration('thermostat');
         $template = $this->getConfiguration('template');
+        $searchTags = $replace['#tags#'] ?? '';
+        // Le titre personnalisé de Halo ne correspond pas au sélecteur .widget-name > a du Dashboard.
+        if ($template === 'halo' && $version === 'dashboard') {
+            $searchTags = trim($searchTags . ' ' . $replace['#name#']);
+        }
+        $replace['#searchTags#'] = htmlspecialchars($searchTags, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $isVisibleTempExt = $this->getConfiguration('isvisibletempext');
         $isVisibleHygrometrie = $this->getConfiguration('isvisibleHygrometrie');
         $cmdHygrometrie = $this->getConfiguration('cmdHygrometrie');
@@ -125,7 +131,7 @@ class thermoAlternateView extends eqLogic
         $isVisibleEvent = $this->getConfiguration('isVisibleEvent');
         $thermostat = eqLogic::byId($idThermostat);
         if (!is_object($thermostat)) {
-            return template_replace($replace, '<div class="eqLogic-widget eqLogic allowResize" data-eqLogic_id="#id#" data-eqLogic_uid="#uid#" style="width:#width#;min-height:60px;padding:8px">' . __('Thermostat lié introuvable', __FILE__) . '</div>');
+            return template_replace($replace, '<div class="eqLogic-widget eqLogic allowResize" data-eqLogic_id="#id#" data-eqLogic_uid="#uid#" data-eqType="#eqType#" data-tags="#searchTags#" style="width:#width#;min-height:60px;padding:8px">' . __('Thermostat lié introuvable', __FILE__) . '</div>');
         }
 
         $islocked = 0;
@@ -152,6 +158,30 @@ class thermoAlternateView extends eqLogic
         $htmlModesMobile = "";
         $modeIcon = "";
         $nextEvent = "";
+
+        // Une commande facultative, sans valeur fictive si la sonde est indisponible.
+        $replace['#co2#'] = '';
+        $replace['#co2Height#'] = '';
+        $co2Id = trim((string) $this->getConfiguration('cmdCo2'), '# ');
+        if (ctype_digit($co2Id) && (int) $co2Id > 0) {
+            $sensor = cmd::byId($co2Id);
+            if (is_object($sensor) && $sensor->getType() === 'info' && $sensor->getSubType() === 'numeric') {
+                try {
+                    $ppm = $sensor->execCmd();
+                } catch (Throwable $e) {
+                    $ppm = null;
+                }
+                $value = is_numeric($ppm) && $ppm >= 0 ? round($ppm) : '—';
+                $attrs = ' data-cmd_id="' . (int) $sensor->getId() . '" class="tav-co2'
+                    . ($sensor->getIsHistorized() ? ' history cursor' : '') . '"';
+                if ($template === 'halo') {
+                    $replace['#co2#'] = '<span' . $attrs . '>CO₂ (ppm)<strong><b>' . $value . '</b></strong></span>';
+                } else {
+                    $replace['#co2#'] = '<div' . $attrs . ' style="background:#263746;color:#fff;height:22px;line-height:22px;text-align:center;font-size:13px">CO₂ <b>' . $value . '</b> ppm</div>';
+                    $replace['#co2Height#'] = ' style="height:calc(100% - 22px)"';
+                }
+            }
+        }
 
         //Commande d'hygrométrie
         $commande = cmd::byId(str_replace('#', '', $cmdHygrometrie));
@@ -342,6 +372,17 @@ class thermoAlternateView extends eqLogic
         //Couleur du mode climatisation
         $replace['#thermo-fanColor#'] = $isDefaultFanColor == "1" ? "" : $fanColor;
 
+        $simple = in_array($template, array('simplelight', 'simpledark'), true);
+        if ($simple) {
+            $replace['#roomFirst#'] = $this->getConfiguration('roomFirst') == '1' ? 'true' : 'false';
+            $replace['#simpleOff#'] = $mode === 'off' ? 'true' : 'false';
+            // Les cercles CSS ne peuvent pas hériter du remplissage des icônes SVG.
+            foreach (array('flame'=>'#ef783d', 'fan'=>'#3498db', 'wait'=>'#d69a16') as $key => $color) {
+                $tag = '#thermo-' . $key . 'Color#';
+                if (empty($replace[$tag])) $replace[$tag] = $color;
+            }
+        }
+
         //Taille par défaut du widget
         if ($template === "default") {
             $template = '';
@@ -435,6 +476,12 @@ class thermoAlternateView extends eqLogic
             default:
                 $replace['#statut-icon#'] = "";
                 $replace['#statut-color#'] = "";
+        }
+
+        if ($simple) {
+            $colors = array('Chauffage'=>'flame', 'Heating'=>'flame', 'Climatisation'=>'fan',
+                'Air conditioning'=>'fan', 'Suspendu'=>'wait', 'Suspended'=>'wait');
+            $replace['#statut-color-init#'] = isset($colors[$statut]) ? $replace['#thermo-' . $colors[$statut] . 'Color#'] : '';
         }
 
         //Températures

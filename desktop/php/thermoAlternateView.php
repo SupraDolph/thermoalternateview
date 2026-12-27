@@ -9,7 +9,7 @@ $eqLogics = eqLogic::byType($plugin->getId());
 
 <div class="row row-overflow">
 	<div class="col-xs-12 eqLogicThumbnailDisplay">
-        <span style="float:right;">v5.0.1</span>
+        <span style="float:right;">v5.1</span>
         <legend><i class="fa fa-cog"></i> {{Gestion}}</legend>
         <details style="margin:0 0 12px">
             <summary class="cursor"><strong>{{Nouveautés de la v5.0}}</strong> · {{Découvrez Halo, le nouveau visuel par défaut}}</summary>
@@ -173,6 +173,20 @@ $eqLogics = eqLogic::byType($plugin->getId());
                             <div class="col-md-6 input-group">
                                 <input class="eqLogicAttr form-control input-sm" data-l1key="configuration" data-l2key="cmdHygrometrie"></input>
                                 <a class="btn btn-default listEquipementInfo cursor btn-sm input-group-addon" data-input="cmdHygrometrie"><i class="fas fa-list-alt"></i></a>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-md-3 control-label" for="tavCo2">{{Sonde CO₂ (ppm)}}</label>
+                            <div class="col-md-6 input-group">
+                                <input id="tavCo2" class="eqLogicAttr form-control input-sm" data-l1key="configuration" data-l2key="cmdCo2" placeholder="{{Facultatif, laisser vide pour masquer}}">
+                                <a class="btn btn-default listEquipementInfo cursor btn-sm input-group-addon" data-input="cmdCo2" title="{{Choisir une commande numérique}}"><i class="fas fa-list-alt"></i></a>
+                            </div>
+                        </div>
+                        <div class="form-group" id="tavSimpleOptions" style="display:none">
+                            <label class="col-md-3 control-label" for="tavRoomFirst">{{Afficher la température ambiante en premier}}</label>
+                            <div class="col-md-3 form-check-input">
+                                <input id="tavRoomFirst" type="checkbox" class="eqLogicAttr" data-l1key="configuration" data-l2key="roomFirst">
                             </div>
                         </div>
 
