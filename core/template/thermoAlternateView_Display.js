@@ -263,9 +263,21 @@ function initialize_Simple_Template(parametres, template) {
         if (showRoom !== roomFirst) back.data('tavTimer', setTimeout(restoreFace, 5000));
     });
 
-    //Consigne supérieure et inférieure (labels)
-    var domElemOder = $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-consigne > span").first();
-    setUpDownRef(parametres, template, domElemOder);
+    var formatter = new Intl.NumberFormat('en', {useGrouping:false, maximumFractionDigits:1});
+    function formatReading(value) {
+        var number = parseFloat(String(value).replace(',', '.'));
+        return Number.isFinite(number) ? formatter.format(Math.abs(number) < 0.05 ? 0 : number) : '—';
+    }
+    function displayOrder(value) {
+        var target = back.find('.thermo' + template + '-main-consigne');
+        var label = formatReading(value);
+        target.toggleClass('tav-long-order', label.length > 2);
+        target.find('.thermo' + template + '-consigne > span').first().text(label);
+        var order = parseFloat(value);
+        target.find('.thermo' + template + '-consigne-m1 > span').text(formatReading(order - 1));
+        target.find('.thermo' + template + '-consigne-p1 > span').text(formatReading(order + 1));
+    }
+    displayOrder(back.siblings('.thermo' + template + '-button-plus').attr('data-cmd_val'));
 
     //Mise à jour des valeurs
     bindCmdUpdate(parametres, function(_event, _options) {
@@ -279,7 +291,7 @@ function initialize_Simple_Template(parametres, template) {
             switch (this.cmd_id) {
                 case parametres.tempInterieureId:
                     var $domElement = $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-main-temperature .thermo" + template + "-consigne").children().first();
-                    $domElement.text(this.value);
+                    $domElement.text(formatReading(this.value));
                     fitRoomReading();
                     break;
 
@@ -300,17 +312,7 @@ function initialize_Simple_Template(parametres, template) {
 
                 case parametres.orderId:
                 case parametres.consigneId:
-                    var $domElement = $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-consigne > span").first();
-                    //Consigne
-                    $domElement.text(this.value);
-                    setUpDownRef(parametres, template, $domElement);
-
-                    /*$domElement = $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-consigne-m1 > span").first();
-                    //Consigne -1
-                    $domElement.text(this.value - 1);
-                    $domElement = $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-consigne-p1 > span").first();
-                    //Consigne +1
-                    $domElement.text(this.value + 1);*/
+                    displayOrder(this.value);
 
                     //Boutons +/-
                     $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-button-plus, .eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-button-moins").attr("data-cmd_val", this.value);
@@ -518,13 +520,6 @@ function selectConsigneTemperature(showRoom, back) {
             back.removeClass("animation180")
         }
     }
-}
-
-function setUpDownRef(parametres, template, reference) {
-    //Consigne -1
-    $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-consigne-m1 > span").first().text((parseFloat(reference.text()) - 1).round(1));
-    //Consigne +1
-    $(".eqLogic[data-eqlogic_uid=" + parametres.uid + "] .thermo" + template + "-consigne-p1 > span").first().text((parseFloat(reference.text()) + 1).round(1));
 }
 
 function fitTextTemp(template) {

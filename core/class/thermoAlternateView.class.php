@@ -493,7 +493,7 @@ class thermoAlternateView extends eqLogic
         $replace['#tempInterieure1#'] = $entier;
         $replace['#tempInterieure2#'] = $decimale;
         $replace['#tempInterieure-id#'] = $cmdTempInterId;
-        $replace['#temperature-value#'] = $tempInterieure;
+        $replace['#temperature-value#'] = $simple && is_numeric($tempInterieure) ? round($tempInterieure, 1) : $tempInterieure;
         $replace['#temperature-histo#'] = $cmdTempInterHisto == "1" ? "history cursor" : "";
 
         $replace['#tempExterieure-id#'] = $cmdTempExterId;
@@ -533,6 +533,10 @@ class thermoAlternateView extends eqLogic
         $replace['#tempConsigne2#'] = $decimale;
         $replace['#consigne-id#'] = $tempConsigneId;
         $replace['#consigne-value#'] = $tempConsigne;
+        if ($simple) {
+            // Les boutons +/- continuent de calculer à partir de la consigne exacte.
+            $replace['#simpleTarget#'] = is_numeric($tempConsigne) ? round($tempConsigne, 1) : $tempConsigne;
+        }
         $replace['#consigne-histo#'] = $cmdConsigneHisto == "1" ? "history cursor" : "";
 
         $replace['#thermo-eqLogicId#'] = $idThermostat;
@@ -607,8 +611,13 @@ class thermoAlternateView extends eqLogic
                 }
                 $return = __('Prochaine consigne', __FILE__) . " " . thermoAlternateView::getHumanDelai($return);
 
-                if ($displayName == true)
-                    $return = $return . " (" . trim($event["title"]) . ")";
+                if ($displayName) {
+                    // Agenda préfixe parfois le nom avec du HTML. Les widgets et l’AJAX attendent du texte.
+                    $title = trim(strip_tags(html_entity_decode($event['title'] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+                    if ($title !== '') {
+                        $return .= ' (' . $title . ')';
+                    }
+                }
             } else {
                 $return = "";
             }

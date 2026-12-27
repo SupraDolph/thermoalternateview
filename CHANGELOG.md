@@ -1,3 +1,17 @@
+## v5.1.1 — Agenda et arrondis sur les visuels Simple
+
+- **Agenda** — La ligne « Prochaine consigne » affiche l’heure et, si l’option est activée, le nom de l’événement sans le code HTML de son icône.
+- **Simple Light et Simple Dark** — Sur PC et mobile, la consigne et la température ambiante sont arrondies au dixième dans le cercle. Les boutons + et − utilisent la valeur exacte. Par exemple, une consigne de 19,75 °C s’affiche à 19,8 °C et un appui sur + envoie 20,75 °C.
+
+Vos réglages sont conservés. Sur les petites tuiles PC des visuels historiques, les noms d’événements longs peuvent encore être tronqués.
+
+## v5.1.1 — Calendar and rounding in Simple layouts
+
+- **Calendar** — The next setpoint shows the time and, when enabled, the event name without the icon’s HTML markup.
+- **Simple Light and Simple Dark** — On desktop and mobile, the dial rounds room temperature and setpoint to one decimal place. The + and − buttons use the exact setpoint. For example, 19.75 °C appears as 19.8 °C and tapping + sends 20.75 °C.
+
+Existing settings are preserved. Long event names may still be clipped on small desktop widgets using the older layouts.
+
 ## v5.1 — CO₂, température ambiante et modes sur mobile
 
 - **CO₂** — Les six visuels peuvent afficher une mesure de CO₂. Dans **Options → Sonde CO₂ (ppm)**, sélectionnez une commande numérique en ppm. Laissez le champ vide pour masquer la mesure.

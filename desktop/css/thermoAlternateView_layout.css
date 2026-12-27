@@ -150,3 +150,23 @@
     .tav-mobile .thermoSimplelight-main-consigne > .thermoSimplelight-consigne,
     .tav-mobile .thermoSimpledark-main-consigne > .thermoSimpledark-consigne { font-size:min(60px,44cqw) }
 }
+
+/* Sur Simple, réserver une ligne à la consigne avec son unité, même à 19,8 °C. */
+.eqLogic .tav-long-order:not(.d-none) {
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:space-evenly;
+}
+.eqLogic .tav-long-order > div { margin:0; height:auto; line-height:1 }
+.eqLogic .tav-long-order > div[class$="-consigne"] {
+    white-space:nowrap;
+    font-size:32px;
+    font-size:27cqw;
+}
+.eqLogic .tav-long-order > div[class$="-consigne-p1"],
+.eqLogic .tav-long-order > div[class$="-consigne-m1"] {
+    font-size:22px;
+    font-size:18cqw;
+}
